@@ -1,0 +1,330 @@
+{
+  "name": "MauriTransport - Garages de Mauritanie",
+  "short_name": "MauriTransport",
+  "description": "Trouvez et réservez votre place dans les garages routiers au départ de Nouakchott.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23059669'/><text x='50' y='67' font-size='55' text-anchor='middle' fill='white'>🚌</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+const CACHE_NAME = 'mauritransport-v1';
+const ASSETS = ['./', './index.html', './manifest.json'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (e) => {
+  e.respondWith(
+    caches.match(e.request).then((res) => res || fetch(e.request))
+  );
+});
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MauriTransport" />
+  <link rel="manifest" href="manifest.json" />
+  <title>MauriTransport — Garages de Mauritanie</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-16">
+
+  <!-- En-tête -->
+  <header class="bg-emerald-600 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">🚌 MauriTransport</h1>
+        <p class="text-xs text-emerald-100">Départs depuis Nouakchott</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="installBtn" class="hidden bg-white text-emerald-700 text-xs font-semibold px-3 py-2 rounded-lg shadow hover:bg-emerald-50">
+          📲 Installer
+        </button>
+        <button onclick="openAddModal()" class="bg-amber-400 text-slate-900 text-xs font-bold px-3 py-2 rounded-lg shadow hover:bg-amber-300">
+          + Ajouter un garage
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 mt-5 space-y-5">
+    <!-- Recherche & Filtre véhicule -->
+    <div class="flex flex-col sm:flex-row gap-3">
+      <input id="searchInput" type="text" placeholder="Rechercher un garage, une ville, un quartier..."
+        class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+      <select id="vehicleFilter" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <option value="Tous">Tous véhicules</option>
+        <option value="Hilux / 4x4">Hilux / 4x4</option>
+        <option value="Minibus">Minibus</option>
+        <option value="Bus">Bus</option>
+      </select>
+    </div>
+
+    <!-- Filtres Villes -->
+    <div id="cityFilters" class="flex flex-wrap gap-2"></div>
+
+    <!-- Liste des Garages -->
+    <div id="garageList" class="grid gap-4 sm:grid-cols-2"></div>
+    <p id="emptyMsg" class="hidden text-center text-slate-400 py-10 text-sm">Aucun garage trouvé pour cette recherche.</p>
+  </main>
+
+  <!-- Modale de réservation -->
+  <div id="bookingModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-lg text-slate-800">Réserver une place</h2>
+        <button onclick="closeBookingModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <div id="bookingDetails" class="text-sm text-slate-600 space-y-1"></div>
+      <div class="space-y-3">
+        <input id="passengerName" type="text" placeholder="Votre nom complet" class="w-full px-3 py-2 border rounded-lg text-sm" />
+        <input id="passengerPhone" type="tel" placeholder="Numéro de téléphone (ex: 44 00 00 00)" class="w-full px-3 py-2 border rounded-lg text-sm" />
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium">Nombre de places :</label>
+          <input id="seatCount" type="number" min="1" value="1" oninput="updateTotal()" class="w-20 px-3 py-1.5 border rounded-lg text-sm text-center" />
+        </div>
+        <div class="bg-emerald-50 p-3 rounded-lg flex justify-between items-center text-sm font-bold text-emerald-800">
+          <span>Total à payer :</span>
+          <span id="bookingTotal">0 MRU</span>
+        </div>
+      </div>
+      <button onclick="confirmBooking()" class="w-full bg-emerald-600 text-white font-semibold py-2.5 rounded-xl hover:bg-emerald-700">
+        Confirmer la réservation
+      </button>
+    </div>
+  </div>
+
+  <!-- Modale Ajout Garage -->
+  <div id="addModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-3 shadow-xl">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-lg text-slate-800">Ajouter un garage</h2>
+        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <input id="newName" type="text" placeholder="Nom du garage" class="w-full px-3 py-2 border rounded-lg text-sm" />
+      <input id="newDest" type="text" list="destSuggestions" placeholder="Destination (ex: Rosso, Kaédi...)" class="w-full px-3 py-2 border rounded-lg text-sm" />
+      <datalist id="destSuggestions"></datalist>
+      <input id="newLocation" type="text" placeholder="Quartier à Nouakchott (ex: Arafat, Carrefour Madrid)" class="w-full px-3 py-2 border rounded-lg text-sm" />
+      <select id="newVehicle" class="w-full px-3 py-2 border rounded-lg text-sm">
+        <option>Hilux / 4x4</option>
+        <option>Minibus</option>
+        <option>Bus</option>
+      </select>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="newTime" type="text" placeholder="Heure (ex: 07:00)" class="w-full px-3 py-2 border rounded-lg text-sm" />
+        <input id="newPrice" type="number" placeholder="Prix (MRU)" class="w-full px-3 py-2 border rounded-lg text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="newSeats" type="number" placeholder="Places libres" class="w-full px-3 py-2 border rounded-lg text-sm" />
+        <input id="newPhone" type="tel" placeholder="Téléphone" class="w-full px-3 py-2 border rounded-lg text-sm" />
+      </div>
+      <button onclick="addGarage()" class="w-full bg-amber-400 text-slate-900 font-bold py-2.5 rounded-xl hover:bg-amber-300">
+        Publier le garage
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const defaultGarages = [
+      { id: 1, name: "Garage Gorgol Express", dest: "Kaédi", location: "Carrefour Madrid", vehicle: "Hilux / 4x4", time: "06:30", price: 1200, seats: 4, phone: "44112233" },
+      { id: 2, name: "Garage Maghama Direct", dest: "Maghama", location: "Arafat (Poteau 12)", vehicle: "Hilux / 4x4", time: "06:00", price: 1500, seats: 3, phone: "46223344" },
+      { id: 3, name: "Garage Tiris Nord", dest: "Zouerate", location: "PK 7", vehicle: "Bus", time: "14:00", price: 1800, seats: 12, phone: "41334455" },
+      { id: 4, name: "Garage Baie du Lévrier", dest: "Nouadhibou", location: "Carrefour BMD", vehicle: "Bus", time: "08:00", price: 900, seats: 18, phone: "42445566" },
+      { id: 5, name: "Garage Fleuve Rosso", dest: "Rosso", location: "Riyad PK 8", vehicle: "Minibus", time: "07:00", price: 450, seats: 9, phone: "44556677" },
+      { id: 6, name: "Garage Assaba Transit", dest: "Kiffa", location: "Toujounine", vehicle: "Bus", time: "09:00", price: 1100, seats: 14, phone: "43667788" },
+      { id: 7, name: "Garage Adrar Express", dest: "Atar", location: "Dar Naïm", vehicle: "Minibus", time: "07:30", price: 850, seats: 7, phone: "47778899" },
+      { id: 8, name: "Garage Hodh El Chargui", dest: "Néma", location: "Toujounine (Avenue Espoir)", vehicle: "Bus", time: "10:00", price: 2200, seats: 10, phone: "48889900" },
+      { id: 9, name: "Garage Guidimakha", dest: "Sélibaby", location: "Arafat", vehicle: "Hilux / 4x4", time: "05:30", price: 1600, seats: 5, phone: "49990011" },
+      { id: 10, name: "Garage Brakna Voyage", dest: "Aleg", location: "Carrefour Madrid", vehicle: "Minibus", time: "08:30", price: 600, seats: 8, phone: "44001122" }
+    ];
+
+    let garages = JSON.parse(localStorage.getItem('mt_garages')) || defaultGarages;
+    let selectedCity = "Toutes";
+    let currentBooking = null;
+
+    function saveGarages() {
+      localStorage.setItem('mt_garages', JSON.stringify(garages));
+    }
+
+    function renderFilters() {
+      const cities = ["Toutes", ...new Set(garages.map(g => g.dest))];
+      document.getElementById('cityFilters').innerHTML = cities.map(c => `
+        <button onclick="setCity('${c}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${selectedCity === c ? 'bg-emerald-600 text-white shadow' : 'bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50'}">
+          ${c}
+        </button>
+      `).join('');
+
+      document.getElementById('destSuggestions').innerHTML = cities.filter(c => c !== "Toutes").map(c => `<option value="${c}">`).join('');
+    }
+
+    function setCity(city) {
+      selectedCity = city;
+      renderFilters();
+      renderGarages();
+    }
+
+    function renderGarages() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const v = document.getElementById('vehicleFilter').value;
+
+      const filtered = garages.filter(g => {
+        const matchCity = selectedCity === "Toutes" || g.dest === selectedCity;
+        const matchVeh = v === "Tous" || g.vehicle === v;
+        const matchQ = g.name.toLowerCase().includes(q) || g.dest.toLowerCase().includes(q) || g.location.toLowerCase().includes(q);
+        return matchCity && matchVeh && matchQ;
+      });
+
+      const list = document.getElementById('garageList');
+      const empty = document.getElementById('emptyMsg');
+      if (!filtered.length) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      list.innerHTML = filtered.map(g => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex justify-between items-start gap-2">
+              <h3 class="font-bold text-slate-800">${g.name}</h3>
+              <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">${g.dest}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">📍 ${g.location}</p>
+            <div class="flex flex-wrap gap-2 mt-3 text-xs text-slate-600">
+              <span class="bg-slate-100 px-2 py-1 rounded-md">🚘 ${g.vehicle}</span>
+              <span class="bg-slate-100 px-2 py-1 rounded-md">🕒 ${g.time}</span>
+              <span class="${g.seats > 0 ? 'bg-amber-50 text-amber-800' : 'bg-red-50 text-red-700'} px-2 py-1 rounded-md font-medium">
+                ${g.seats > 0 ? g.seats + ' places' : 'Complet'}
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            <span class="font-extrabold text-emerald-700 text-base">${g.price} MRU</span>
+            <div class="flex gap-2">
+              <a href="tel:${g.phone}" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">📞 Appeler</a>
+              <button ${g.seats === 0 ? 'disabled' : ''} onclick="openBookingModal(${g.id})"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-40">
+                Réserver
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openBookingModal(id) {
+      currentBooking = garages.find(g => g.id === id);
+      if (!currentBooking) return;
+      document.getElementById('bookingDetails').innerHTML = `
+        <p><strong>${currentBooking.name}</strong> — Nouakchott → ${currentBooking.dest}</p>
+        <p>Départ : ${currentBooking.time} | Tarif : ${currentBooking.price} MRU / place</p>
+      `;
+      const seatInput = document.getElementById('seatCount');
+      seatInput.value = 1;
+      seatInput.max = currentBooking.seats;
+      updateTotal();
+      document.getElementById('bookingModal').classList.remove('hidden');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+    }
+
+    function updateTotal() {
+      const count = parseInt(document.getElementById('seatCount').value) || 1;
+      document.getElementById('bookingTotal').textContent = (count * currentBooking.price) + ' MRU';
+    }
+
+    function confirmBooking() {
+      const name = document.getElementById('passengerName').value.trim();
+      const count = parseInt(document.getElementById('seatCount').value) || 1;
+      if (!name) return alert('Veuillez saisir votre nom.');
+      if (count > currentBooking.seats) return alert('Nombre de places insuffisant.');
+      currentBooking.seats -= count;
+      saveGarages();
+      renderGarages();
+      closeBookingModal();
+      alert(`Réservation confirmée pour ${name} (${count} place(s)) chez ${currentBooking.name} !`);
+    }
+
+    function openAddModal() {
+      document.getElementById('addModal').classList.remove('hidden');
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModal').classList.add('hidden');
+    }
+
+    function addGarage() {
+      const name = document.getElementById('newName').value.trim();
+      const dest = document.getElementById('newDest').value.trim();
+      const location = document.getElementById('newLocation').value.trim() || 'Nouakchott';
+      const vehicle = document.getElementById('newVehicle').value;
+      const time = document.getElementById('newTime').value.trim() || '08:00';
+      const price = parseInt(document.getElementById('newPrice').value) || 1000;
+      const seats = parseInt(document.getElementById('newSeats').value) || 5;
+      const phone = document.getElementById('newPhone').value.trim() || '44000000';
+
+      if (!name || !dest) return alert('Veuillez renseigner le nom et la destination.');
+      garages.unshift({ id: Date.now(), name, dest, location, vehicle, time, price, seats, phone });
+      saveGarages();
+      renderFilters();
+      renderGarages();
+      closeAddModal();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderGarages);
+    document.getElementById('vehicleFilter').addEventListener('change', renderGarages);
+
+    renderFilters();
+    renderGarages();
+
+    // Enregistrement du Service Worker PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    // Bouton d'installation PWA
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
