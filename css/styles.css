@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#F6F8F7;color:#111}
+header{background:#00986F;color:white;padding:16px}
+.head-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.head-top h1{margin:0;font-size:22px}
+.head-top p{margin:4px 0 0;opacity:0.9;font-size:14px}
+.head-top button{background:#FFB800;border:none;padding:10px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+main{max-width:900px;margin:0 auto;padding:12px}
+.search-box input{width:100%;padding:13px;border-radius:10px;border:1px solid #ddd;font-size:16px}
+#vehicleFilter{width:100%;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #ddd;background:white}
+.cities{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.cities button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:white;cursor:pointer}
+.cities button.active{background:#00986F;color:white;border-color:#00986F}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+.reset{background:#FFE9B0;border:none;padding:8px 12px;border-radius:20px;font-weight:bold;cursor:pointer}
+.card{background:white;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+.card h3{margin:0 0 4px;font-size:18px}
+.muted{color:#666;font-size:14px;margin:2px 0}
+.row{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;color:#333;font-size:14px}
+.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.price{color:#00986F;font-weight:bold;font-size:20px}
+.btns{display:flex;gap:8px}
+.btns a,.btns button{padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:bold;border:none;cursor:pointer}
+.call{background:#E8F5EF;color:#00986F}
+.book{background:#FFB800;color:#000}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;padding:12px}
+.hidden{display:none}
+.modal-box{background:white;width:100%;max-width:400px;border-radius:14px;padding:16px}
+.modal-box input{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #ddd}
+.save{width:100%;background:#00986F;color:white;padding:12px;border:none;border-radius:10px;font-weight:bold;margin-top:8px}
+.cancel{width:100%;background:#eee;padding:10px;border:none;border-radius:10px;margin-top:6px}9
