@@ -1,25 +1,8 @@
-let garages = JSON.parse(localStorage.getItem('garages') || 'null') || GARAGES;
-let currentCity = 'all';
-let currentVehicle = 'all';
-
-function save(){ localStorage.setItem('garages', JSON.stringify(garages)); }
-
-function render(){
-  let q = (document.getElementById('search').value || '').toLowerCase();
-  let list = garages.filter(g => {
-    if(currentCity !== 'all' && g.city !== currentCity) return false;
-    if(currentVehicle !== 'all' && g.vehicle !== currentVehicle) return false;
-    if(q && !(g.name.toLowerCase().includes(q) || g.city.toLowerCase().includes(q) || g.place.toLowerCase().includes(q))) return false;
-    return true;
-  });
-  document.getElementById('count').textContent = list.length + ' garages disponibles';
-  document.getElementById('list').innerHTML = list.map(g => `
-  <div class="card">
-    <h3>${g.name}</h3>
-    <p class="muted">📍 ${g.place}</p>
-    <p class="muted">➡️ Vers ${g.city} • Départ depuis Nouakchott</p>
-    <div class="row"><span>🚐 ${g.vehicle}</span><span>🕐 ${g.time}</span><span>💺 ${g.seats} places</span></div>
-    <div class="price-row">
-      <span class="price">${g.price} MRU</span>
-      <div class="btns">
-        <a class
+let garages=JSON.parse(localStorage.getItem('garages')||'null')||GARAGES;let currentCity='all',currentVehicle='all';
+function save(){localStorage.setItem('garages',JSON.stringify(garages))}
+function render(){let q=(document.getElementById('search').value||'').toLowerCase();let L=garages.filter(g=>(currentCity=='all'||g.city==currentCity)&&(currentVehicle=='all'||g.vehicle==currentVehicle)&&(!q||g.name.toLowerCase().includes(q)||g.city.toLowerCase().includes(q)));document.getElementById('count').textContent=L.length+' garages disponibles';document.getElementById('list').innerHTML=L.map(g=>'<div class="card"><h3>'+g.name+'</h3><p class="muted">📍 '+g.place+'</p><p class="muted">➡️ Vers '+g.city+'</p><div class="row"><span>🚐 '+g.vehicle+'</span><span>🕐 '+g.time+'</span><span>💺 '+g.seats+' places</span></div><div class="price-row"><span class="price">'+g.price+' MRU</span><div class="btns"><a class="call" href="tel:+222'+g.phone+'">📞 Appeler</a><a class="book" href="https://wa.me/222'+g.phone+'">Réserver</a></div></div></div>').join('')||'<p>Aucun garage</p>'}
+document.getElementById('search').oninput=render;document.getElementById('vehicleFilter').onchange=e=>{currentVehicle=e.target.value;render()};
+document.querySelectorAll('#cities button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#cities button').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentCity=b.dataset.city;render()});
+function showAdd(){document.getElementById('modal').classList.remove('hidden')}function hideAdd(){document.getElementById('modal').classList.add('hidden')}
+function saveGarage(){let g={name:document.getElementById('f-name').value,city:document.getElementById('f-city').value,place:document.getElementById('f-place').value,vehicle:document.getElementById('f-vehicle').value,time:document.getElementById('f-time').value,seats:parseInt(document.getElementById('f-seats').value||0),price:parseInt(document.getElementById('f-price').value||0),phone:document.getElementById('f-phone').value};if(!g.name||!g.city){alert('Nom et ville');return}garages.unshift(g);save();hideAdd();render()}
+function resetList(){localStorage.removeItem('garages');garages=GARAGES;render()}render();
