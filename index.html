@@ -1,20 +1,46 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="vert">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MauriTransport</title>
 <link rel="stylesheet" href="css/styles.css">
 <link rel="manifest" href="manifest.json">
+<style>
+.logo-img{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#fff;padding:2px;flex-shrink:0}
+.head-top{display:flex;align-items:center;gap:10px}
+.head-top>div{flex:1}
+.theme-btn{font-size:22px;background:rgba(255,255,255,.2);border:0;border-radius:50%;width:42px;height:42px;cursor:pointer}
+.theme-menu{display:none;position:absolute;right:10px;top:60px;background:#fff;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,.2);padding:10px;z-index:99;color:#111}
+.theme-menu.show{display:block}
+.theme-menu button{display:block;width:100%;border:0;background:#f1f1f1;margin:4px 0;padding:8px;border-radius:8px;cursor:pointer;text-align:left}
+[data-theme="bleu"] header{background:#1d4ed8!important}
+[data-theme="bleu"] button:not(.theme-menu button){background:#1d4ed8!important}
+[data-theme="noir"]{background:#111!important;color:#fff}
+[data-theme="noir"] header{background:#000!important}
+[data-theme="noir"] main{background:#111}
+[data-theme="noir"] .card, [data-theme="noir"] .search-box{background:#222!important;color:#fff}
+[data-theme="blanc"] header{background:#fff!important;color:#111}
+[data-theme="blanc"] header h1,[data-theme="blanc"] header p{color:#111!important}
+</style>
 </head>
 <body>
-<header>
+<header style="position:relative">
 <div class="head-top">
+<img src="logo.png" class="logo-img" alt="MauriTransport">
 <div>
-<h1>🚌 MauriTransport</h1>
+<h1>MauriTransport</h1>
 <p>Départs depuis Nouakchott</p>
 </div>
+<button class="theme-btn" onclick="toggleThemeMenu()" title="Changer le thème">⭐</button>
 <button onclick="showAdd()">+ Ajouter un garage</button>
+</div>
+<div id="themeMenu" class="theme-menu">
+<b>Choisir le thème :</b>
+<button onclick="setTheme('vert')">🟢 Vert - d'origine</button>
+<button onclick="setTheme('bleu')">🔵 Bleu</button>
+<button onclick="setTheme('noir')">⚫ Noir / Mode sombre</button>
+<button onclick="setTheme('blanc')">⚪ Blanc / Clair</button>
 </div>
 </header>
 
@@ -68,6 +94,11 @@
 </div>
 </div>
 
+<script>
+function toggleThemeMenu(){document.getElementById('themeMenu').classList.toggle('show')}
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('mauri-theme',t);document.getElementById('themeMenu').classList.remove('show')}
+var savedTheme=localStorage.getItem('mauri-theme');if(savedTheme){document.documentElement.setAttribute('data-theme',savedTheme)}
+</script>
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 </body>
