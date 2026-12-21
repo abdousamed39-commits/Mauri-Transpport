@@ -3,64 +3,66 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MauriTransport</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="manifest" href="manifest.json">
 <style>
-body{font-family:Inter,sans-serif;background:#f8fafc}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a}
+header{background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:40}
+.head{max-width:900px;margin:auto;padding:0 12px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .logo-img{width:42px;height:42px;border-radius:12px;object-fit:cover;background:#fff;padding:2px}
-.theme-menu{display:none;position:absolute;right:10px;top:60px;background:#fff;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,.2);padding:10px;z-index:99;color:#111}
-.theme-menu.show{display:block}
-.theme-menu button{display:block;width:100%;border:0;background:#f1f1f1;margin:4px 0;padding:8px;border-radius:8px;text-align:left}
-[data-theme="bleu"] header{background:#1d4ed8!important}
-[data-theme="noir"]{background:#111!important;color:#fff}
-[data-theme="noir"] header{background:#000!important}
-[data-theme="noir"] main{background:#111}
+.hero{background:linear-gradient(135deg,#047857,#059669,#065f46);color:#fff;position:relative;overflow:hidden}
+.hero-inner{max-width:900px;margin:auto;padding:28px 12px;position:relative;z-index:2}
+.hero-bg{position:absolute;right:-20px;top:50%;transform:translateY(-50%);width:260px;opacity:.18;pointer-events:none}
+.search{background:#fff;border-radius:14px;padding:6px;display:flex;gap:6px;margin-top:18px}
+.search input{flex:1;border:0;outline:none;padding:10px;font-size:14px}
+.search select{border:0;outline:none;font-weight:700}
+.cities{display:flex;gap:8px;overflow-x:auto;padding:14px 12px;max-width:900px;margin:auto}
+.cities button{background:#fff;border:1px solid #e2e8f0;padding:8px 14px;border-radius:999px;font-weight:700;white-space:nowrap;cursor:pointer}
+.cities button.active{background:#059669;color:#fff}
+main{max-width:900px;margin:auto;padding:0 12px 90px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:16px;margin-bottom:12px}
+.card h3{margin:0;font-size:17px}.card p{margin:4px 0;font-size:13px;color:#64748b}
+.price{font-size:20px;font-weight:800;color:#059669;margin:8px 0}
+.row{display:flex;gap:8px}.btn{flex:1;padding:11px;border-radius:12px;font-weight:800;border:0;cursor:pointer}
+.btn-call{background:#f1f5f9}.btn-book{background:#059669;color:#fff}
+.theme-menu{display:none;position:absolute;right:10px;top:64px;background:#fff;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,.2);padding:10px;z-index:99;color:#111}
+.theme-menu.show{display:block}.theme-menu button{display:block;width:100%;border:0;background:#f1f1f1;margin:4px 0;padding:8px;border-radius:8px;text-align:left}
+[data-theme="bleu"] .hero{background:linear-gradient(135deg,#1e40af,#2563eb,#1d4ed8)!important}[data-theme="bleu"] .price{color:#2563eb}[data-theme="bleu"] .btn-book{background:#2563eb}
+[data-theme="noir"]{background:#111!important;color:#fff}[data-theme="noir"] header{background:#000!important}[data-theme="noir"] .card{background:#222!important;color:#fff}
 [data-theme="blanc"] header{background:#fff!important}
-[data-theme="blanc"] header h1,[data-theme="blanc"] header p{color:#111!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.hidden{display:none!important}.box{background:#fff;width:100%;max-width:400px;border-radius:20px;padding:20px}
+.box input{width:100%;border:1px solid #e2e8f0;border-radius:12px;padding:11px;margin-bottom:8px}
 </style>
 </head>
 <body>
-<header class="bg-white border-b sticky top-0 z-40" style="position:relative">
-<div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-<a href="#" class="flex items-center gap-2.5">
-<img src="logo.png" class="logo-img">
-<div class="flex flex-col leading-tight"><span class="font-extrabold text-base">Mauri<span style="color:#059669">Transport</span></span><span class="text-[11px] text-slate-500 hidden sm:block">Transport interurbain vérifié</span></div>
-</a>
-<div class="flex items-center gap-2">
-<button onclick="toggleThemeMenu()" style="font-size:22px;background:#f1f5f9;border:0;border-radius:50%;width:42px;height:42px;cursor:pointer">⭐</button>
-<button onclick="showAdd()" class="bg-amber-400 font-bold text-xs px-3.5 py-2 rounded-xl">+ Ajouter un garage</button>
-</div>
-</div>
-<div id="themeMenu" class="theme-menu"><b>Choisir le thème :</b><button onclick="setTheme('vert')">🟢 Vert - d'origine</button><button onclick="setTheme('bleu')">🔵 Bleu</button><button onclick="setTheme('noir')">⚫ Noir / Mode sombre</button><button onclick="setTheme('blanc')">⚪ Blanc / Clair</button></div>
-</header>
-
-<section class="text-white relative overflow-hidden" style="background:linear-gradient(to bottom right,#047857,#059669,#065f46)">
-<img src="logo.png" style="position:absolute;right:-20px;top:50%;transform:translateY(-50%);width:260px;opacity:.18;pointer-events:none">
-<div class="max-w-6xl mx-auto px-4 py-7 relative z-10">
-<span class="bg-white/15 text-xs font-semibold px-3 py-1 rounded-full">Plateforme officielle • Mauritanie</span>
-<h1 class="text-2xl sm:text-4xl font-extrabold mt-3">Voyagez sereinement à travers la Mauritanie</h1>
-<p class="text-emerald-50/90 text-sm mt-2">Comparez les départs des garages vérifiés au départ de Nouakchott.</p>
-<div class="mt-6 bg-white rounded-2xl p-2 flex flex-col sm:flex-row gap-2"><input id="search" placeholder="🔍 Rechercher un garage, une ville..." class="flex-1 px-3 py-3 rounded-xl text-slate-900 text-sm outline-none" oninput="render()"><select id="vehicleFilter" class="px-3 py-3 rounded-xl text-slate-800 text-sm font-semibold" onchange="render()"><option value="all">Tous véhicules</option><option>Bus</option><option>Minibus</option><option>Hilux / 4x4</option></select></div>
-</div>
-</section>
-
-<main class="max-w-6xl mx-auto px-4 pt-6 pb-24">
-<div id="cities" class="flex gap-2 overflow-x-auto pb-2 mb-4"></div>
-<div class="flex justify-between mb-4"><h2 class="font-bold">Départs disponibles</h2><span id="count" class="text-xs bg-slate-200 px-2.5 py-1 rounded-full">10 résultats</span></div>
-<div id="list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-</main>
-
-<div id="modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-4"><div class="bg-white w-full sm:max-w-md rounded-3xl p-6"><h2 class="font-extrabold mb-4">Ajouter un garage</h2><input id="f-name" placeholder="Nom du garage" class="w-full border rounded-xl px-3 py-2.5 mb-2"><input id="f-place" placeholder="Lieu : Carrefour Madrid" class="w-full border rounded-xl px-3 py-2.5 mb-2"><input id="f-city" placeholder="Ville : Kaédi" class="w-full border rounded-xl px-3 py-2.5 mb-2"><input id="f-price" type="number" placeholder="Prix MRU" class="w-full border rounded-xl px-3 py-2.5 mb-2"><input id="f-phone" placeholder="Téléphone" class="w-full border rounded-xl px-3 py-2.5 mb-2"><button onclick="saveGarage()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl">Enregistrer</button><button onclick="hideAdd()" class="w-full mt-2 py-2">Annuler</button></div></div>
-
+<header><div class="head"><div style="display:flex;align-items:center;gap:10px"><img src="logo.png" class="logo-img"><div><b>Mauri<span style="color:#059669">Transport</span></b><div style="font-size:11px;color:#64748b">Transport interurbain vérifié</div></div></div><div style="display:flex;gap:8px"><button onclick="toggleTheme()" style="font-size:20px;background:#f1f5f9;border:0;border-radius:50%;width:42px;height:42px">⭐</button><button onclick="showAdd()" style="background:#fbbf24;border:0;padding:10px 12px;border-radius:12px;font-weight:800">+ Ajouter</button></div></div>
+<div id="themeMenu" class="theme-menu"><b>Choisir le thème :</b><button onclick="setTheme('vert')">🟢 Vert - d'origine</button><button onclick="setTheme('bleu')">🔵 Bleu</button><button onclick="setTheme('noir')">⚫ Noir / Sombre</button><button onclick="setTheme('blanc')">⚪ Blanc / Clair</button></div></header>
+<section class="hero"><img src="logo.png" class="hero-bg"><div class="hero-inner"><span style="background:rgba(255,255,255,.2);font-size:12px;padding:6px 10px;border-radius:999px">Plateforme officielle • Mauritanie</span><h1 style="font-size:28px;margin:12px 0 6px">Voyagez sereinement à travers la Mauritanie</h1><p style="font-size:14px;opacity:.9">Garages vérifiés au départ de Nouakchott.</p><div class="search"><input id="search" placeholder="🔍 Rechercher un garage, une ville..." oninput="render()"><select id="veh" onchange="render()"><option value="all">Tous véhicules</option><option>Bus</option><option>Minibus</option><option>Hilux / 4x4</option></select></div></div></section>
+<div class="cities" id="cities"></div>
+<main><div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Départs disponibles</b><span id="count"></span></div><div id="list"></div></main>
+<div id="modal" class="modal hidden"><div class="box"><h2>Ajouter un garage</h2><input id="f-name" placeholder="Nom du garage"><input id="f-place" placeholder="Lieu : Carrefour Madrid"><input id="f-city" placeholder="Ville : Kaédi"><input id="f-price" type="number" placeholder="Prix MRU"><input id="f-phone" placeholder="Téléphone"><button onclick="save()" class="btn btn-book" style="width:100%">Enregistrer</button><button onclick="hideAdd()" class="btn btn-call" style="width:100%;margin-top:8px">Annuler</button></div></div>
 <script>
-function toggleThemeMenu(){document.getElementById('themeMenu').classList.toggle('show')}
-function setTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('mauri-theme',t);document.getElementById('themeMenu').classList.remove('show')}
-var st=localStorage.getItem('mauri-theme');if(st){document.documentElement.setAttribute('data-theme',st)}
-function showAdd(){document.getElementById('modal').classList.remove('hidden')}
-function hideAdd(){document.getElementById('modal').classList.add('hidden')}
+let G=[
+{name:"Gorgol Express",place:"Carrefour Madrid",city:"Kaédi",vehicle:"Bus",price:1200,phone:"46000001",time:"07:00",seats:12},
+{name:"Maghama Direct",place:"Carrefour Sabah",city:"Maghama",vehicle:"Minibus",price:1500,phone:"46000002",time:"07:30",seats:8},
+{name:"Tiris Nord",place:"El Mina",city:"Zouerate",vehicle:"Hilux / 4x4",price:4500,phone:"46000003",time:"06:00",seats:4},
+{name:"Dakhlet Express",place:"Tevragh-Zeina",city:"Nouadhibou",vehicle:"Bus",price:2500,phone:"46000004",time:"08:00",seats:15},
+{name:"Trarza Line",place:"Arafat",city:"Rosso",vehicle:"Minibus",price:900,phone:"46000005",time:"07:00",seats:10},
+{name:"Assaba Voyage",place:"Riyad",city:"Kiffa",vehicle:"Bus",price:2200,phone:"46000006",time:"06:30",seats:14},
+{name:"Adrar Tour",place:"Dar Naim",city:"Atar",vehicle:"Hilux / 4x4",price:3500,phone:"46000007",time:"06:00",seats:5},
+{name:"Hodh Express",place:"Toujounine",city:"Néma",vehicle:"Bus",price:3800,phone:"46000008",time:"05:30",seats:12},
+{name:"Guidimakha",place:"Sebkha",city:"Sélibaby",vehicle:"Minibus",price:2800,phone:"46000009",time:"07:00",seats:9},
+{name:"Brakna Star",place:"El Mina",city:"Aleg",vehicle:"Bus",price:1400,phone:"46000010",time:"08:30",seats:16}];
+let cur="all";
+let saved=localStorage.getItem("mauri-theme");if(saved){document.documentElement.setAttribute("data-theme",saved)}
+function toggleTheme(){document.getElementById("themeMenu").classList.toggle("show")}
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);localStorage.setItem("mauri-theme",t);document.getElementById("themeMenu").classList.remove("show")}
+function renderCities(){let cs=["all",...new Set(G.map(g=>g.city))];document.getElementById("cities").innerHTML=cs.map(c=>`<button class="${c==cur?'active':''}" onclick="setCity('${c}')">${c=='all'?'Toutes':c}</button>`).join("")}
+function setCity(c){cur=c;render()}
+function render(){renderCities();let q=(document.getElementById("search").value||"").toLowerCase();let v=document.getElementById("veh").value;let list=G.filter(g=>(cur=="all"||g.city==cur)&&(v=="all"||g.vehicle==v)&&(g.name+g.city+g.place).toLowerCase().includes(q));document.getElementById("count").textContent=list.length+" résultats";document.getElementById("list").innerHTML=list.map(g=>`<div class="card"><h3>${g.name}</h3><p>📍 ${g.place} • Vers ${g.city}</p><p>🚌 ${g.vehicle} • ⏰ ${g.time} • 💺 ${g.seats} places</p><div class="price">${g.price} MRU</div><div class="row"><button class="btn btn-call" onclick="location.href='tel:${g.phone}'">📞 Appeler</button><button class="btn btn-book" onclick="alert('Réservation ${g.name} confirmée !')">Réserver →</button></div></div>`).join("")||"<p>Aucun garage.</p>"}
+function showAdd(){document.getElementById("modal").classList.remove("hidden")}
+function hideAdd(){document.getElementById("modal").classList.add("hidden")}
+function save(){let n=document.getElementById("f-name").value;if(!n)return alert("Mets le nom");G.unshift({name:n,place:document.getElementById("f-place").value||"Nouakchott",city:document.getElementById("f-city").value||"Kaédi",vehicle:"Bus",price:Number(document.getElementById("f-price").value||1200),phone:document.getElementById("f-phone").value||"46000000",time:"07:00",seats:10});hideAdd();render()}
+render();
 </script>
-<script src="js/data.js"></script>
-<script src="js/app.js"></script>
 </body>
 </html>
